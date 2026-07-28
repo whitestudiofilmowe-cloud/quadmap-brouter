@@ -1,0 +1,86 @@
+# QuadMap ATV Fast — SZYBKA TERENOWA
+# Balans teren/czas, asfalt dopuszczalny gdy skraca
+
+---context:global
+assign downhillcost    0
+assign downhillcutoff  1.5
+assign uphillcost      0
+assign uphillcutoff    1.5
+assign turnInstructionMode = 1
+assign validForCars    1
+
+---context:way
+
+assign nodeaccessgranted = false
+assign turncost 0
+assign initialclassifier = if route=ferry then 1 else 0
+assign initialcost switch route=ferry 10000 0
+
+assign defaultaccess
+  switch access=
+    if motorroad=yes then false
+    else if highway=motorway|motorway_link then false
+    else true
+    switch or access=private access=no false true
+
+assign motoraccess
+  switch motorcar=
+    switch vehicle=
+      defaultaccess
+      not or vehicle=private vehicle=no
+    not or motorcar=private motorcar=no
+
+assign accesspenalty switch motoraccess 0 100000
+
+assign surfacemult =
+  switch or surface=asphalt or surface=concrete surface=paved       1.3
+  switch or surface=cobblestone surface=sett                        1.8
+  switch or surface=gravel or surface=fine_gravel surface=compacted  0.6
+  switch or surface=dirt or surface=earth surface=ground            0.5
+  switch or surface=unpaved or surface=grass surface=sand           0.55
+  switch surface=mud                                                0.9
+  0.9
+
+assign trackmult =
+  switch tracktype=grade1  0.8
+  switch tracktype=grade2  0.6
+  switch tracktype=grade3  0.5
+  switch tracktype=grade4  0.6
+  switch tracktype=grade5  0.7
+  0.75
+
+assign highwaycost =
+  switch highway=motorway|motorway_link   100000
+  switch highway=trunk|trunk_link         100000
+  switch or highway=proposed highway=abandoned 100000
+  switch route=ferry                      5.0
+  switch highway=primary|primary_link     multiply 2.5 surfacemult
+  switch highway=secondary|secondary_link multiply 1.8 surfacemult
+  switch highway=tertiary|tertiary_link   multiply 1.4 surfacemult
+  switch highway=unclassified             multiply 1.1 surfacemult
+  switch or highway=residential highway=living_street multiply 1.4 surfacemult
+  switch highway=service                  multiply 1.2 surfacemult
+  switch or highway=track highway=road    multiply trackmult surfacemult
+  switch or highway=path highway=bridleway multiply 0.65 surfacemult
+  switch highway=cycleway                 multiply 1.0 surfacemult
+  switch highway=steps                    100000
+  switch highway=                         100000
+  multiply 1.5 surfacemult
+
+assign costfactor add accesspenalty highwaycost
+
+---context:node
+
+assign defaultaccess
+  switch access=
+    1
+    switch or access=private access=no 0 1
+
+assign motoraccess
+  switch motorcar=
+    switch vehicle=
+      defaultaccess
+      switch or vehicle=private vehicle=no 0 1
+    switch or motorcar=private motorcar=no 0 1
+
+assign initialcost switch motoraccess 0 1000000

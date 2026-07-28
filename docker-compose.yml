@@ -1,0 +1,19 @@
+services:
+
+  brouter:
+    build: .
+    container_name: quadmap-brouter
+    restart: unless-stopped
+    volumes:
+      - ./rd5data:/brouter/segments4        # dane mapy OSM (.rd5)
+      - ./custom-profiles:/brouter/customprofiles  # nasze profile ATV (.brf)
+    environment:
+      - BROUTER_MAXRUNNINGTIME=180
+      - BROUTER_MAXTHREADS=4
+    ports:
+      - "17777:17777"                        # http://localhost:17777
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:17777/brouter/profile"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

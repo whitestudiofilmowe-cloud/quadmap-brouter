@@ -1,0 +1,26 @@
+name: quadmap-brouter
+
+services:
+  - name: brouter
+    dockerfile_path: Dockerfile
+    http_port: 17777
+    instance_count: 1
+    instance_size_slug: professional-xs   # 1 vCPU, 2 GB RAM — wystarczy do ~500 userów
+    health_check:
+      http_path: /brouter/profile
+      initial_delay_seconds: 120          # czas na pobranie kafelków rd5
+      period_seconds: 30
+      timeout_seconds: 10
+      failure_threshold: 3
+    envs:
+      - key: BROUTER_PORT
+        value: "17777"
+      - key: BROUTER_MAXTHREADS
+        value: "2"
+      - key: BROUTER_MAXRUNNINGTIME
+        value: "180"
+      - key: BROUTER_VERSION
+        value: "1.7.10"
+    storage:
+      - name: rd5data
+        mount_path: /brouter/segments4     # persistent volume — kafelki przeżywają restart
