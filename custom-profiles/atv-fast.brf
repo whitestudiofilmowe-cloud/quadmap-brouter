@@ -69,7 +69,9 @@ assign highwaycost =
   switch highway=                         100000
   multiply 1.5 surfacemult
 
-assign costfactor add accesspenalty highwaycost
+# BRouter wymaga costfactor >= 1, inaczej "error re-tracking track" na długich trasach.
+# Mnożnik skaluje wszystkie drogi po równo (najtańsza: 0.25 * 4.1), preferencje bez zmian.
+assign costfactor add accesspenalty multiply 4.1 highwaycost
 
 ---context:node
 
