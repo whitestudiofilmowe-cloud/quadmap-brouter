@@ -25,9 +25,11 @@ assign defaultaccess
 
 assign motoraccess
   switch motorcar=
-    switch vehicle=
-      defaultaccess
-      not or vehicle=private vehicle=no
+    switch motor_vehicle=
+      switch vehicle=
+        defaultaccess
+        not or vehicle=private vehicle=no
+      not or motor_vehicle=private motor_vehicle=no
     not or motorcar=private motorcar=no
 
 assign accesspenalty switch motoraccess 0 100000
@@ -78,9 +80,11 @@ assign defaultaccess
 
 assign motoraccess
   switch motorcar=
-    switch vehicle=
-      defaultaccess
-      switch or vehicle=private vehicle=no 0 1
+    switch motor_vehicle=
+      switch vehicle=
+        defaultaccess
+        switch or vehicle=private vehicle=no 0 1
+      switch or motor_vehicle=private motor_vehicle=no 0 1
     switch or motorcar=private motorcar=no 0 1
 
 assign initialcost switch motoraccess 0 1000000
